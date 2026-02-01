@@ -103,30 +103,33 @@
     </div>
 
     <script>
-        // --- Lógica del Botón Escurridizo Mejorada ---
+        // --- Lógica del Botón Escurridizo Mejorada (v2) ---
         function moveButton() {
             const btn = document.getElementById('btn-no');
             
-            // Obtenemos dimensiones de la ventana y del botón
-            const windowWidth = window.innerWidth;
-            const windowHeight = window.innerHeight;
+            // 1. Aumentamos el padding para compensar el scale-110 y asegurar visibilidad
+            const padding = 50; 
+
+            // 2. Usamos documentElement.client para obtener el área visible real (excluye scrollbars si las hubiera)
+            const windowWidth = document.documentElement.clientWidth;
+            const windowHeight = document.documentElement.clientHeight;
+            
             const btnWidth = btn.offsetWidth;
             const btnHeight = btn.offsetHeight;
 
-            // Padding de seguridad para que no toque los bordes (20px)
-            const padding = 20;
+            // 3. Calculamos el espacio disponible restando el padding de ambos lados
+            // Math.max(0, ...) previene errores si la ventana es extremadamente pequeña
+            const availableWidth = Math.max(0, windowWidth - btnWidth - (padding * 2));
+            const availableHeight = Math.max(0, windowHeight - btnHeight - (padding * 2));
 
-            // Calculamos el área segura donde puede caer el botón
-            // Restamos el tamaño del botón y el padding doble (izq/der o arriba/abajo)
-            const maxLeft = windowWidth - btnWidth - padding;
-            const maxTop = windowHeight - btnHeight - padding;
+            // 4. Posición aleatoria dentro del área segura
+            const randomX = Math.random() * availableWidth;
+            const randomY = Math.random() * availableHeight;
 
-            // Generamos coordenadas aleatorias dentro del área segura
-            // Math.max(padding, ...) asegura que no se salga por la izquierda/arriba
-            const newLeft = Math.max(padding, Math.random() * maxLeft);
-            const newTop = Math.max(padding, Math.random() * maxTop);
+            // 5. Aplicamos el padding inicial para que no pegue al borde superior/izquierdo
+            const newLeft = padding + randomX;
+            const newTop = padding + randomY;
 
-            // Aplicamos posición fija
             btn.style.position = 'fixed';
             btn.style.left = newLeft + 'px';
             btn.style.top = newTop + 'px';
