@@ -12,7 +12,7 @@
             background: radial-gradient(circle, #fff5f5 0%, #fed7e2 100%);
             overflow: hidden;
             font-family: 'Inter', sans-serif;
-            touch-action: manipulation; /* Mejora la respuesta táctil en móviles */
+            touch-action: none; /* Previene zoom y scroll accidental en móviles */
         }
 
         .cursive {
@@ -43,9 +43,9 @@
         }
 
         #btn-no {
-            transition: all 0.3s ease; /* Transición más suave */
+            transition: top 0.3s ease, left 0.3s ease; /* Transición solo en posición */
             position: relative;
-            z-index: 50; /* Asegura que esté por encima de todo */
+            z-index: 50; 
         }
         
         #main-card {
@@ -103,36 +103,45 @@
     </div>
 
     <script>
-        // --- Lógica del Botón Escurridizo Mejorada (v2) ---
+        // --- Lógica del Botón Escurridizo (Versión Robusta) ---
         function moveButton() {
             const btn = document.getElementById('btn-no');
             
-            // 1. Aumentamos el padding para compensar el scale-110 y asegurar visibilidad
-            const padding = 200; 
-
-            // 2. Usamos documentElement.client para obtener el área visible real (excluye scrollbars si las hubiera)
-            const windowWidth = document.documentElement.clientWidth;
-            const windowHeight = document.documentElement.clientHeight;
+            // 1. Obtener dimensiones precisas de la ventana visible
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
             
-            const btnWidth = btn.offsetWidth;
-            const btnHeight = btn.offsetHeight;
+            // 2. Obtener dimensiones reales del botón (incluyendo padding/bordes)
+            const rect = btn.getBoundingClientRect();
+            const btnWidth = rect.width;
+            const btnHeight = rect.height;
 
-            // 3. Calculamos el espacio disponible restando el padding de ambos lados
-            // Math.max(0, ...) previene errores si la ventana es extremadamente pequeña
-            const availableWidth = Math.max(0, windowWidth - btnWidth - (padding * 2));
-            const availableHeight = Math.max(0, windowHeight - btnHeight - (padding * 2));
+            // 3. Definir márgenes de seguridad grandes
+            // Esto evita que el botón quede pegado a los bordes o debajo de barras de navegación
+            const margin = 50; 
 
-            // 4. Posición aleatoria dentro del área segura
-            const randomX = Math.random() * availableWidth;
-            const randomY = Math.random() * availableHeight;
+            // 4. Calcular los límites máximos permitidos para la posición (top/left)
+            // Restamos el ancho del botón para que al dibujarse no se salga por la derecha
+            const maxLeft = viewportWidth - btnWidth - margin;
+            const maxTop = viewportHeight - btnHeight - margin;
 
-            // 5. Aplicamos el padding inicial para que no pegue al borde superior/izquierdo
-            const newLeft = padding + randomX;
-            const newTop = padding + randomY;
+            // 5. Generar posiciones aleatorias dentro del área segura
+            // Math.max(margin, ...) asegura que nunca sea menor al margen izquierdo/superior
+            let newLeft = Math.random() * maxLeft;
+            let newTop = Math.random() * maxTop;
 
-            btn.style.position = 'fixed';
+            // "Clamping": Forzar matemáticamente que esté dentro de los límites
+            if (newLeft < margin) newLeft = margin;
+            if (newLeft > maxLeft) newLeft = maxLeft;
+            
+            if (newTop < margin) newTop = margin;
+            if (newTop > maxTop) newTop = maxTop;
+
+            // 6. Aplicar cambios
+            btn.style.position = 'fixed'; // Importante: Fixed es relativo a la ventana
             btn.style.left = newLeft + 'px';
             btn.style.top = newTop + 'px';
+            btn.style.zIndex = '100'; // Asegurar que quede por encima de todo
         }
 
         // --- Sistema de Partículas (Corazones) ---
@@ -151,10 +160,8 @@
             }, 6000);
         }
 
-        // Iniciar lluvia suave
         setInterval(createHeart, 300);
 
-        // --- Navegación ---
         function nextStep() {
             document.getElementById('content-step-1').classList.add('hidden');
             document.getElementById('content-step-2').classList.remove('hidden');
@@ -164,7 +171,6 @@
             document.getElementById('content-step-2').classList.add('hidden');
             document.getElementById('surprise').classList.remove('hidden');
             
-            // Lluvia intensa de corazones
             for(let i=0; i<50; i++) {
                 setTimeout(createHeart, i * 50);
             }
