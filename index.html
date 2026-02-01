@@ -12,6 +12,7 @@
             background: radial-gradient(circle, #fff5f5 0%, #fed7e2 100%);
             overflow: hidden;
             font-family: 'Inter', sans-serif;
+            touch-action: manipulation; /* Mejora la respuesta táctil en móviles */
         }
 
         .cursive {
@@ -23,6 +24,7 @@
             pointer-events: none;
             animation: float 6s linear infinite;
             opacity: 0;
+            z-index: 0;
         }
 
         @keyframes float {
@@ -41,59 +43,96 @@
         }
 
         #btn-no {
-            transition: all 0.2s ease;
+            transition: all 0.3s ease; /* Transición más suave */
             position: relative;
+            z-index: 50; /* Asegura que esté por encima de todo */
+        }
+        
+        #main-card {
+            position: relative;
+            z-index: 10;
         }
     </style>
 </head>
-<body class="h-screen flex items-center justify-center">
+<body class="h-screen flex items-center justify-center select-none">
 
     <div id="hearts-container"></div>
 
-    <div id="main-card" class="bg-white/80 backdrop-blur-md p-8 md:p-12 rounded-3xl shadow-2xl text-center max-w-lg mx-4 z-10 card-appear border border-pink-100">
+    <div id="main-card" class="bg-white/90 backdrop-blur-xl p-8 md:p-12 rounded-3xl shadow-2xl text-center max-w-lg mx-4 border border-pink-100">
         <h1 class="text-5xl md:text-6xl text-pink-600 mb-6 cursive">Para mi amor</h1>
         
         <div id="content-step-1">
             <p class="text-gray-700 text-lg mb-8 leading-relaxed">
-                Lucia, quería decirte algo especial... <br>
-                Cada momento contigo es único. ¿Quieres saber cuánto te quiero?
+                Lucia, a veces las palabras no alcanzan para explicar lo que siento. <br><br>
+                Desde que llegaste a mi vida, has transformado mis días grises en luz. Eres mi calma, mi alegría y mi mejor causalidad. <br><br>
+                Tengo una pregunta que sale directo del corazón...
             </p>
             <button onclick="nextStep()" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105 active:scale-95">
-                ¡Dime!
+                Continuar
             </button>
         </div>
 
         <div id="content-step-2" class="hidden">
-            <p class="text-pink-500 font-semibold mb-4 tracking-widest uppercase text-sm">Pregunta importante</p>
-            <h2 class="text-3xl font-bold text-gray-800 mb-8">¿Quieres ser mi San Valentín?</h2>
+            <p class="text-pink-500 font-semibold mb-4 tracking-widest uppercase text-xs">Solo una respuesta correcta</p>
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 leading-tight">¿Me harías el inmenso honor de ser mi San Valentín?</h2>
             
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <button onclick="showSurprise()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-10 rounded-full shadow-lg transform transition hover:scale-110 z-20">
-                    SÍ ❤️
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 relative h-32 sm:h-auto">
+                <button onclick="showSurprise()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-12 rounded-full shadow-lg transform transition hover:scale-110 z-20 text-xl">
+                    SÍ, QUIERO ❤️
                 </button>
-                <button id="btn-no" onmouseover="moveButton()" class="bg-gray-400 text-white font-bold py-3 px-10 rounded-full shadow-md">
-                    No
+                <button id="btn-no" onmouseover="moveButton()" onclick="moveButton()" class="bg-gray-400 text-white font-bold py-3 px-8 rounded-full shadow-md text-sm">
+                    No...
                 </button>
             </div>
         </div>
 
         <div id="surprise" class="hidden">
-            <div class="text-6xl mb-4">🥰</div>
-            <h2 class="text-4xl text-pink-600 mb-4 cursive">¡Sabía que dirías que sí!</h2>
-            <p class="text-gray-600 text-lg mb-6">
-                Eres la persona más increíble del mundo. <br>
-                Gracias por estar en mi vida.
+            <div class="text-6xl mb-4 animate-bounce">🥰</div>
+            <h2 class="text-4xl text-pink-600 mb-4 cursive">¡Gracias por elegirme!</h2>
+            <p class="text-gray-600 text-lg mb-6 leading-relaxed">
+                Prometo hacerte sonreír cada día y cuidarte como te mereces. <br>
+                Eres lo mejor que me ha pasado, mi pollito.<br>
+                <strong>Te quiero infinito.</strong>
             </p>
             <div class="flex justify-center space-x-2">
-                <span class="text-pink-400 animate-bounce">❤️</span>
-                <span class="text-pink-500 animate-bounce" style="animation-delay: 0.1s">❤️</span>
-                <span class="text-pink-600 animate-bounce" style="animation-delay: 0.2s">❤️</span>
+                <span class="text-pink-400 text-2xl animate-pulse">❤️</span>
+                <span class="text-pink-500 text-3xl animate-pulse" style="animation-delay: 0.1s">❤️</span>
+                <span class="text-pink-600 text-2xl animate-pulse" style="animation-delay: 0.2s">❤️</span>
             </div>
         </div>
     </div>
 
     <script>
-        // Sistema de partículas de corazones
+        // --- Lógica del Botón Escurridizo Mejorada ---
+        function moveButton() {
+            const btn = document.getElementById('btn-no');
+            
+            // Obtenemos dimensiones de la ventana y del botón
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            const btnWidth = btn.offsetWidth;
+            const btnHeight = btn.offsetHeight;
+
+            // Padding de seguridad para que no toque los bordes (20px)
+            const padding = 20;
+
+            // Calculamos el área segura donde puede caer el botón
+            // Restamos el tamaño del botón y el padding doble (izq/der o arriba/abajo)
+            const maxLeft = windowWidth - btnWidth - padding;
+            const maxTop = windowHeight - btnHeight - padding;
+
+            // Generamos coordenadas aleatorias dentro del área segura
+            // Math.max(padding, ...) asegura que no se salga por la izquierda/arriba
+            const newLeft = Math.max(padding, Math.random() * maxLeft);
+            const newTop = Math.max(padding, Math.random() * maxTop);
+
+            // Aplicamos posición fija
+            btn.style.position = 'fixed';
+            btn.style.left = newLeft + 'px';
+            btn.style.top = newTop + 'px';
+        }
+
+        // --- Sistema de Partículas (Corazones) ---
         function createHeart() {
             const heart = document.createElement('div');
             heart.classList.add('heart');
@@ -109,29 +148,20 @@
             }, 6000);
         }
 
+        // Iniciar lluvia suave
         setInterval(createHeart, 300);
 
+        // --- Navegación ---
         function nextStep() {
             document.getElementById('content-step-1').classList.add('hidden');
             document.getElementById('content-step-2').classList.remove('hidden');
-        }
-
-        // Lógica del botón "No" que huye
-        function moveButton() {
-            const btn = document.getElementById('btn-no');
-            const x = Math.random() * (window.innerWidth - btn.clientWidth - 100);
-            const y = Math.random() * (window.innerHeight - btn.clientHeight - 100);
-            
-            btn.style.position = 'fixed';
-            btn.style.left = x + 'px';
-            btn.style.top = y + 'px';
         }
 
         function showSurprise() {
             document.getElementById('content-step-2').classList.add('hidden');
             document.getElementById('surprise').classList.remove('hidden');
             
-            // Lluvia intensa de corazones al final
+            // Lluvia intensa de corazones
             for(let i=0; i<50; i++) {
                 setTimeout(createHeart, i * 50);
             }
