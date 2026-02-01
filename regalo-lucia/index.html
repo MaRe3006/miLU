@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi amor ❤️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;600&display=swap');
+        
+        body {
+            background: radial-gradient(circle, #fff5f5 0%, #fed7e2 100%);
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .cursive {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .heart {
+            position: absolute;
+            pointer-events: none;
+            animation: float 6s linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        .card-appear {
+            animation: fadeInScale 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        #btn-no {
+            transition: all 0.2s ease;
+            position: relative;
+        }
+    </style>
+</head>
+<body class="h-screen flex items-center justify-center">
+
+    <div id="hearts-container"></div>
+
+    <div id="main-card" class="bg-white/80 backdrop-blur-md p-8 md:p-12 rounded-3xl shadow-2xl text-center max-w-lg mx-4 z-10 card-appear border border-pink-100">
+        <h1 class="text-5xl md:text-6xl text-pink-600 mb-6 cursive">Para mi amor</h1>
+        
+        <div id="content-step-1">
+            <p class="text-gray-700 text-lg mb-8 leading-relaxed">
+                Lucia, quería decirte algo especial... <br>
+                Cada momento contigo es único. ¿Quieres saber cuánto te quiero?
+            </p>
+            <button onclick="nextStep()" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105 active:scale-95">
+                ¡Dime!
+            </button>
+        </div>
+
+        <div id="content-step-2" class="hidden">
+            <p class="text-pink-500 font-semibold mb-4 tracking-widest uppercase text-sm">Pregunta importante</p>
+            <h2 class="text-3xl font-bold text-gray-800 mb-8">¿Quieres ser mi San Valentín?</h2>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button onclick="showSurprise()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-10 rounded-full shadow-lg transform transition hover:scale-110 z-20">
+                    SÍ ❤️
+                </button>
+                <button id="btn-no" onmouseover="moveButton()" class="bg-gray-400 text-white font-bold py-3 px-10 rounded-full shadow-md">
+                    No
+                </button>
+            </div>
+        </div>
+
+        <div id="surprise" class="hidden">
+            <div class="text-6xl mb-4">🥰</div>
+            <h2 class="text-4xl text-pink-600 mb-4 cursive">¡Sabía que dirías que sí!</h2>
+            <p class="text-gray-600 text-lg mb-6">
+                Eres la persona más increíble del mundo. <br>
+                Gracias por estar en mi vida.
+            </p>
+            <div class="flex justify-center space-x-2">
+                <span class="text-pink-400 animate-bounce">❤️</span>
+                <span class="text-pink-500 animate-bounce" style="animation-delay: 0.1s">❤️</span>
+                <span class="text-pink-600 animate-bounce" style="animation-delay: 0.2s">❤️</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de partículas de corazones
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            
+            document.getElementById('hearts-container').appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 6000);
+        }
+
+        setInterval(createHeart, 300);
+
+        function nextStep() {
+            document.getElementById('content-step-1').classList.add('hidden');
+            document.getElementById('content-step-2').classList.remove('hidden');
+        }
+
+        // Lógica del botón "No" que huye
+        function moveButton() {
+            const btn = document.getElementById('btn-no');
+            const x = Math.random() * (window.innerWidth - btn.clientWidth - 100);
+            const y = Math.random() * (window.innerHeight - btn.clientHeight - 100);
+            
+            btn.style.position = 'fixed';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        function showSurprise() {
+            document.getElementById('content-step-2').classList.add('hidden');
+            document.getElementById('surprise').classList.remove('hidden');
+            
+            // Lluvia intensa de corazones al final
+            for(let i=0; i<50; i++) {
+                setTimeout(createHeart, i * 50);
+            }
+        }
+    </script>
+</body>
+</html>
